@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#36c2e8">
+<title>맞드라이브 아일랜드 — 시제품</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
+<style>
+/* 맞드라이브 홈 화면(hm2on) 틀: 굵은 잉크 테두리 · 아래로 떨어지는 딱딱한 그림자 · Black Han Sans · 강조 노랑 */
+:root { --ink: #0c0614; --yel: #ffd23f; --cream: #fff8e6; --hd: "Black Han Sans", system-ui, sans-serif; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #36c2e8; font-family: var(--hd); color: var(--ink); touch-action: none; }
+#stage { position: fixed; inset: 0; }
+#stage canvas { width: 100%; height: 100%; display: block; }
+.ol { color: #fff; text-shadow: -1.5px 0 var(--ink), 1.5px 0 var(--ink), 0 -1.5px var(--ink), 0 1.5px var(--ink), 0 2.5px 0 var(--ink); }
+.card { background: var(--cream); border: 3px solid var(--ink); border-radius: 16px; box-shadow: 0 4px 0 var(--ink); }
+.btn { font: 400 17px/1 var(--hd); border: 3px solid var(--ink); border-radius: 14px; background: var(--yel); color: var(--ink); box-shadow: 0 4px 0 var(--ink); padding: 10px 14px; cursor: pointer; }
+.btn:active, .btn.down { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.btn:disabled { background: #d9d4c7; color: #8a8478; }
+.btn.w { background: #fff; }
+
+/* 위: 가방(재료 수) · 할 일 카드 · 메뉴 */
+#top { position: fixed; left: 0; right: 0; top: 0; padding: calc(10px + env(safe-area-inset-top, 0px)) 10px 0; display: flex; gap: 8px; align-items: flex-start; pointer-events: none; }
+#bag { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+.chip { display: flex; align-items: center; gap: 4px; background: #fff; border: 3px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ink); padding: 3px 9px 3px 6px; font-size: 16px; transition: transform .15s; }
+.chip i { font-style: normal; font-size: 17px; }
+.chip.pop { transform: scale(1.22); }
+#menuB { pointer-events: auto; width: 44px; height: 44px; padding: 0; font-size: 20px; background: #fff; flex: none; }
+#quest { position: fixed; left: 10px; top: calc(62px + env(safe-area-inset-top, 0px)); max-width: 250px; padding: 8px 12px 9px; font-size: 14px; line-height: 1.35; pointer-events: none; transition: transform .3s; }
+#quest b { display: block; font-weight: 400; color: #e8173b; font-size: 12px; letter-spacing: .5px; }
+#quest .bar { height: 8px; border: 2px solid var(--ink); border-radius: 6px; margin-top: 5px; background: #fff; overflow: hidden; }
+#quest .bar > div { height: 100%; background: #4cc455; width: 0; transition: width .3s; }
+#quest.done { transform: scale(1.06); }
+
+/* 아래: 조이스틱(왼쪽 아무 데나) · 행동 단추 · 짓기 단추 */
+#joy { position: fixed; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%; border: 3px solid rgba(12,6,20,.55); background: rgba(255,255,255,.28); display: none; pointer-events: none; }
+#joy > div { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: #fff; border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
+#acts { position: fixed; right: 14px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+#actB { width: 96px; height: 96px; border-radius: 50%; font-size: 19px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+#actB i { font-style: normal; font-size: 30px; line-height: 1; }
+#actB.dim { background: #e9e3d4; color: #8a8478; }
+#buildB { width: 64px; height: 64px; border-radius: 50%; padding: 0; font-size: 14px; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+#buildB i { font-style: normal; font-size: 22px; line-height: 1; }
+#hint { position: fixed; left: 16px; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); font-size: 14px; opacity: .9; pointer-events: none; }
+
+/* 짓기 막대 */
+#bbar { position: fixed; left: 8px; right: 122px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); padding: 8px; display: none; flex-direction: column; gap: 8px; }
+#bbar.on { display: flex; }
+#bitems { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.bit { flex: none; width: 62px; padding: 5px 2px 4px; border: 3px solid var(--ink); border-radius: 12px; background: #fff; text-align: center; font-size: 12px; line-height: 1.15; cursor: pointer; }
+.bit i { display: block; font-style: normal; font-size: 24px; }
+.bit.on { background: var(--yel); transform: translateY(-3px); box-shadow: 0 3px 0 var(--ink); }
+.bit.no { opacity: .45; }
+#brow { display: flex; gap: 6px; }
+#brow .btn { flex: 1; font-size: 15px; padding: 8px 4px; }
+
+/* 만들기 판(작업대) */
+#craft, #menu { position: fixed; inset: 0; background: rgba(12,6,20,.45); display: none; align-items: center; justify-content: center; padding: 18px; }
+#craft.on, #menu.on { display: flex; }
+#craft .card, #menu .card { width: 100%; max-width: 360px; padding: 14px; }
+.ttl { font-size: 22px; margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; }
+.ttl .btn { padding: 6px 12px; font-size: 15px; background: #fff; }
+.rc { display: flex; align-items: center; gap: 10px; padding: 8px; border: 3px solid var(--ink); border-radius: 12px; background: #fff; margin-bottom: 8px; }
+.rc > i { font-style: normal; font-size: 30px; width: 40px; text-align: center; }
+.rc .nm { flex: 1; font-size: 17px; }
+.rc .nm small { display: block; font-size: 13px; color: #6b6460; margin-top: 3px; }
+.rc .nm small.ok { color: #1f9b5a; }
+.rc .btn { padding: 8px 12px; font-size: 15px; }
+
+#toast { position: fixed; left: 50%; top: 34%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
+#toast div { font-size: 22px; animation: up 1.3s ease-out forwards; white-space: nowrap; }
+@keyframes up { 0% { opacity: 0; transform: translateY(14px) scale(.8); } 15% { opacity: 1; transform: translateY(0) scale(1.08); } 25% { transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px); } }
+#load { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: linear-gradient(#7fdcff, #36c2e8); transition: opacity .5s; z-index: 9; }
+#load h1 { margin: 0; font-weight: 400; font-size: 38px; line-height: 1.05; text-align: center; }
+#load h1 small { display: block; font-size: 18px; color: var(--yel); margin-bottom: 6px; }
+#load p { margin: 0; font-size: 16px; }
+#dbg { position: fixed; left: 6px; bottom: 4px; font: 11px monospace; color: #fff; pointer-events: none; text-shadow: 0 1px 2px #000; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="stage"></div>
+
+<div id="top"><div id="bag"></div><button id="menuB" class="btn">⚙️</button></div>
+<div id="quest" class="card"></div>
+
+<div id="joy"><div></div></div>
+<div id="hint" class="ol">왼쪽을 끌어서 걷기</div>
+<div id="acts">
+  <button id="buildB" class="btn"><i>🔨</i>짓기</button>
+  <button id="actB" class="btn dim"><i>✋</i><span>—</span></button>
+</div>
+
+<div id="bbar" class="card">
+  <div id="bitems"></div>
+  <div id="brow"><button id="rotB" class="btn w">↻ 돌리기</button><button id="bxB" class="btn w">✕ 닫기</button></div>
+</div>
+
+<div id="craft"><div class="card"><div class="ttl">🛠️ 작업대 <button class="btn" id="craftX">닫기</button></div><div id="rcs"></div></div></div>
+<div id="menu"><div class="card"><div class="ttl">⚙️ 메뉴 <button class="btn" id="menuX">닫기</button></div>
+  <div class="rc"><i>🔊</i><div class="nm">소리</div><button class="btn w" id="sndB">켬</button></div>
+  <div class="rc"><i>🏝️</i><div class="nm">처음부터 다시<small>지은 것과 재료가 모두 지워져요</small></div><button class="btn w" id="resetB">다시</button></div>
+  <p style="margin:6px 2px 0;font-size:13px;color:#6b6460">맞드라이브 아일랜드 · 0단계 시제품 b2</p>
+</div></div>
+
+<div id="toast"></div>
+<div id="load"><h1 class="ol"><small>맞드라이브</small>아일랜드</h1><p class="ol" id="loadT">섬으로 가는 중…</p></div>
+<div id="dbg"></div>
+<script type="module" src="./game.js?v=b2"></script>
+</body>
+</html>
